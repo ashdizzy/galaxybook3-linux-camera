@@ -1,0 +1,36 @@
+960QFG — Projeye özel USB imzası
+
+Bu paket yalnızca derler ve imzalar. Sertifikayı sisteme kaydetmez,
+sürücüyü yüklemez, kamerayı açmaz. prepare-mok.sh kullanmayın.
+
+1. ZIP dosyasını bilgisayarın yerel diskine çıkartın. USB takılı değilken
+   driver ve tools klasörlerini içeren dizinde terminal açın.
+
+   python3 tools/usb-sign.py build
+
+2. Derleme bitince "Unsigned module SHA256" değerini karşılaştırmak için
+   terminali açık bırakın. Güvendiğiniz tek bir USB bellek takın ve Dosyalar
+   uygulamasında açın. Biçimlendirme gerekmez.
+
+   python3 tools/usb-sign.py sign
+
+3. Ekrandaki USB yolunu ve önceki SHA256 değerini kontrol edin. Eşleşiyorsa
+   SIGN yazın. İlk kullanımda en az 16 karakterli, benzersiz ve güçlü bir
+   parola belirleyip tekrar girin. Parolayı kimseye göndermeyin.
+   Sonraki imzalarda aynı USB ve parola kullanılır.
+
+4. "Signed module verified" mesajından sonra USB'yi güvenle çıkartın.
+   STOP veya hata görürseniz devam etmeyin. USB içindeki GB3-module-signing
+   klasörünü silmeyin, paylaşmayın veya bilgisayara kopyalamayın.
+   Yerel çıktı dizini ~/.local/share/gb3-camera/<çekirdek sürümü>/
+   İmzalı modül gb3_ov02c10.ko ve açık sertifika module.der bu dizindedir.
+
+5. Şimdilik burada durun. sudo, yeniden başlatma veya MOK kaydı gerekmez.
+   İmza doğrulaması, çekirdeğin sertifikaya güvendiğini göstermez.
+
+Güvenlik sınırı
+USB takılıyken ve parola girildiğinde bilgisayara güvenmeniz gerekir.
+Zararlı yazılım bulunan bir sistemde imzalama yapmayın. Özel anahtarın
+parolasını bilen ve dosyayı alan biri başka modülleri de imzalayabilir.
+Sertifika iki yıl geçerlidir ve modül imzalama amaçlıdır. Aynı sertifikayı
+DKMS için yapılandırmayın. Parolayı komut satırına parametre olarak yazmayın.

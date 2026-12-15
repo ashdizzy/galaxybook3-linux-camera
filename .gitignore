@@ -7,3 +7,9 @@ Module.symvers
 modules.order
 .tmp_versions/
 /reports/
+GB3-module-signing/
+*.pem
+*.priv
+*.der
+*.key
+__pycache__/

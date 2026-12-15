@@ -34,6 +34,11 @@ See the [clock and build results](docs/960qfg-clock.md).
 and [owner checklist in Turkish](docs/960QFG-onay.txt) before any key enrollment
 or module loading.
 
+For manual signing use the [USB signing guide](docs/USB-imza.txt).
+This workflow does not use Ubuntu's shared DKMS key or enroll a certificate.
+Keep the encrypted key on removable storage and disconnect it after signing.
+The key can sign other modules. Only the tool restricts the input to this project.
+
 ## Collect a baseline
 
 Boot the Galaxy Book directly into Ubuntu. Before installing or loading

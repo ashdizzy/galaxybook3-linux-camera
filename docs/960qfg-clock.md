@@ -70,13 +70,10 @@ Custom signing paths may exist even if neither default is present.
 The target reported Secure Boot enabled and sign-file available. Neither
 default path showed a usable key pair. No enrollment has been confirmed.
 
-Enrollment is paused pending the [owner and safety review](preflight.md).
-In `tools/prepare-mok.sh`, CREATE generates a local Ubuntu key
-pair. ENROLL requests trust for the public certificate on the next boot.
-The key can authorize other kernel modules too. Keep credentials and key
-files local. Confirm only a matching fingerprint in MokManager. Recheck
-with `bash tools/signing-check.sh` after reboot. The preparation script
-does not sign, install or load modules, or reboot the computer.
+Use the [dedicated USB key](USB-imza.txt) for project signing. Skip
+`tools/prepare-mok.sh`, which uses the shared Ubuntu location. The older
+signing inventory does not check the project certificate. Signing is
+separate from MOK enrollment and hardware testing.
 
 ## Streaming work
 

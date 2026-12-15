@@ -128,6 +128,12 @@ failed disable. It characterized a risk, not a hardware result.
 
 ## Recovery by state
 
+The project USB workflow only signs. Its public certificate is
+`$HOME/.local/share/gb3-camera/<kernel-release>/module.der`. Never use the
+shared Ubuntu certificate in step 4 to revoke the USB certificate. If the
+project certificate is later enrolled, use its own saved DER file and
+verify its fingerprint before any deletion request.
+
 1. Follow the [owner checklist](960QFG-onay.txt). Keep a trusted Ubuntu
    recovery USB and an independent copy of the instructions available.
 2. With no changes, do nothing. If only a key pair was generated, leave
