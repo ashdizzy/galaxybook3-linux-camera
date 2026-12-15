@@ -67,6 +67,17 @@ reads private key contents or changes enrollment. A positive result
 does not verify that the key pair matches or guarantee kernel acceptance.
 Custom signing paths may exist even if neither default is present.
 
+The target reported Secure Boot enabled and sign-file available. Neither
+default path showed a usable key pair. No enrollment has been confirmed.
+
+With the laptop owner's approval, run `bash tools/prepare-mok.sh`
+interactively as the desktop user. CREATE generates a local Ubuntu key
+pair. ENROLL requests trust for the public certificate on the next boot.
+The key can authorize other kernel modules too. Keep credentials and key
+files local. Confirm only a matching fingerprint in MokManager. Recheck
+with `bash tools/signing-check.sh` after reboot. The preparation script
+does not sign, install or load modules, or reboot the computer.
+
 ## Streaming work
 
 Review the [26 MHz patch series](https://lists.openwall.net/linux-kernel/2026/10/26/260)
