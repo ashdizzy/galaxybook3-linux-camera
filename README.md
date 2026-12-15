@@ -33,6 +33,24 @@ Komut root izni istemez, görüntü almaz ve sistem ayarlarını değiştirmez.
 Çıktıyı iki geliştirici arasında paylaşın. Bir video düğümünün varlığı
 tek başına dahili kameranın çalıştığını göstermez.
 
+## Deneysel modülü derleme
+
+İlk sürüm, tek parametreli I²C probe API'sini kullanan Linux 6.8 ve
+sonrası için tasarlandı. Hedef Ubuntu çekirdeğinde henüz derlenmedi.
+Çalışan çekirdeğin başlıkları, make ve C derleyicisi kuruluysa
+
+```sh
+make -C driver
+```
+
+Beklenen dosya `driver/gb3_ov02c10.ko`. Derleme modülü yüklemez.
+Yüklenirse yalnızca 960QFG üzerindeki boşta olan OVTI02C1 aygıtına
+bağlanmayı dener. 19,2 MHz saat, besleme hatları ve varsa reset GPIO
+üzerinden sensörü açar. 0x300a adresinden 0x5602 bekler ve okumanın
+ardından gücü kapatır. Kimlik doğrulanırsa modül aygıta bağlı kalır.
+Bu aşamada V4L2 kaydı veya görüntü akışı yoktur. Otomatik yükleme için
+ACPI modül takma adı eklenmedi. İlk ölçüm için mevcut sürücüyü kaldırmayın.
+
 ## İş planı
 
 | Aşama | ashdizzy · sürücü | IskandarovIbrahim · Ubuntu ve test |
