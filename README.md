@@ -25,7 +25,8 @@ IPU6 detected one camera. Ubuntu's `ov02c10` driver rejected the reported
 **Version 0.3.0 is a build-tested V4L2 prototype.** It offers one
 1928 × 1092 GRBG RAW10 mode with exposure and analogue gain controls.
 It built in WSL against the 7.0.0-48-generic and 6.8.0-31-generic headers.
-The last build on the laptop was 0.2.1. The revised power sequence still needs review.
+The laptop also built 0.3.0 against its running 7.0.0-48-generic kernel.
+The revised power sequence still needs review.
 Chip ID, CSI-2 lane count and frame capture remain unverified.
 See the [clock and build results](docs/960qfg-clock.md).
 
@@ -45,6 +46,19 @@ sh tools/baseline.sh
 The script runs without root privileges. It does not capture images or
 change system settings. Share the output with both developers. A video
 device node alone does not confirm that the built-in camera works.
+
+On Ubuntu 26.04, the optional user-space tools are in the Universe
+packages `v4l-utils` and `libcamera-tools`. With the owner's agreement,
+install them using `sudo apt install --no-install-recommends v4l-utils libcamera-tools`.
+Then run these as the desktop user to inventory the stock camera stack.
+
+```sh
+v4l2-ctl --list-devices
+media-ctl -d /dev/media0 -p
+cam -l
+```
+
+These commands do not load the project module or request frame capture.
 
 ## Build the experimental module
 

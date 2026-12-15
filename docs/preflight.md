@@ -20,6 +20,13 @@ also rejects 26 MHz. Recheck future stable updates before a custom load.
 
 ## Version 0.3.0 V4L2 candidate
 
+The physical 960QFG built commit `1635f5e` with GCC 15.2.0 and reported
+module version 0.3.0 and vermagic `7.0.0-48-generic SMP preempt mod_unload modversions`.
+Eight clock checks, 20 probe paths, four mode combinations and 884 short-write
+cases passed in simulation. Kbuild warned about compiler naming and pahole
+versions and skipped BTF without vmlinux. The module was neither installed
+nor loaded. The laptop lacked media-ctl, v4l2-ctl and cam at build time.
+
 The original module now handles V4L2 stream requests. The driver uses
 managed handles over the device lifetime and blocks subsequent power-up
 after a failed regulator disable for the lifetime of that instance.
