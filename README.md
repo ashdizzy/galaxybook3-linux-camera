@@ -22,8 +22,10 @@ On the 960QFG running Ubuntu 26.04.1 LTS with kernel `7.0.0-48-generic`,
 IPU6 detected one camera. Ubuntu's `ov02c10` driver rejected the reported
 26 MHz clock before reading the chip ID. The sensor remained unbound.
 
-**The experimental module builds on this laptop but still requires 19.2 MHz.**
-We have not verified the chip ID, CSI-2 lane count or frame capture.
+**Version 0.2.0 accepts 19.2 MHz and 26 MHz for sensor identification.**
+The previous version built on the laptop. The revised module still needs
+a target build and hardware test. Chip ID, CSI-2 lane count and frame
+capture remain unverified.
 See the [clock and build results](docs/960qfg-clock.md).
 
 ## Collect a baseline
@@ -42,8 +44,9 @@ device node alone does not confirm that the built-in camera works.
 ## Build the experimental module
 
 The initial driver targets Linux 6.8 and later and uses the single-argument
-I²C `probe` API. For a temporary build that checks the kernel release and
-removes the build artifacts, run `bash tools/build-check.sh`.
+I²C `probe` API. Run `bash tools/build-check.sh` without sudo to test the
+clock checks with GCC, build against the running kernel, and verify the
+kernel release. The script removes the temporary build artifacts.
 
 To keep the compiled module, run the following command with the running
 kernel's headers, `make`, and a C compiler installed.
@@ -55,7 +58,7 @@ make -C driver
 The build produces `driver/gb3_ov02c10.ko` without loading it.
 
 If loaded, the module tries to bind only to an unbound `OVTI02C1` device
-on the 960QFG. It powers up the sensor using a 19.2 MHz clock, the supply
+on the 960QFG. It uses the supplied 19.2 MHz or 26 MHz clock, the supply
 rails, and the reset GPIO if present. It expects to read `0x5602` from
 register `0x300a`, then powers the sensor down. If the ID matches, the
 module stays bound to the device.

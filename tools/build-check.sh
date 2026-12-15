@@ -8,11 +8,14 @@ kernel=$(uname -r)
 headers=${KDIR:-/lib/modules/$kernel/build}
 echo "Running kernel: $kernel"
 echo "Target headers: $headers"
-echo 'Identification module only. This build still requires 19.2 MHz at probe.'
+echo 'Identification only: 19.2 and 26 MHz. No streaming.'
 work=$(mktemp -d /tmp/gb3-build.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
-cp "$src/Makefile" "$src/gb3_ov02c10.c" "$work/"
+gcc -std=c11 -Wall -Wextra -Werror "$src/../tests/id-clock.c" -o "$work/id-clock"
+"$work/id-clock"
+cp "$src/Makefile" "$src/gb3_ov02c10.c" "$src/gb3_clock.h" "$work/"
 make -C "$work" KDIR="$headers"
+echo "Module version: $(modinfo -F version "$work/gb3_ov02c10.ko")"
 magic=$(modinfo -F vermagic "$work/gb3_ov02c10.ko")
 echo "vermagic: $magic"
 if [[ -z ${KDIR:-} && ${magic%% *} != "$kernel" ]]; then

@@ -9,7 +9,8 @@
 #include <linux/module.h>
 #include <linux/regulator/consumer.h>
 
-#define GB3_MCLK_HZ 19200000
+#include "gb3_clock.h"
+
 #define GB3_CHIP_ID 0x5602
 
 static int gb3_read_id(struct i2c_client *client)
@@ -49,6 +50,7 @@ static int gb3_probe(struct i2c_client *client)
 	struct device *dev = &client->dev;
 	struct gpio_desc *reset;
 	struct clk *mclk;
+	unsigned long rate;
 	int ret, off;
 
 	if (!dmi_match(DMI_PRODUCT_NAME, "960QFG"))
@@ -59,8 +61,13 @@ static int gb3_probe(struct i2c_client *client)
 	mclk = devm_clk_get(dev, NULL);
 	if (IS_ERR(mclk))
 		return dev_err_probe(dev, PTR_ERR(mclk), "missing sensor clock\n");
-	if (clk_get_rate(mclk) != GB3_MCLK_HZ)
-		return dev_err_probe(dev, -EINVAL, "expected 19.2 MHz clock\n");
+	rate = clk_get_rate(mclk);
+	if (!gb3_id_clock_supported(rate))
+		return dev_err_probe(dev, -EINVAL,
+				     "unsupported external clock %lu Hz\n", rate);
+
+	dev_info(dev, "sensor identification with %lu Hz external clock\n",
+		 rate);
 
 	reset = devm_gpiod_get_optional(dev, "reset", GPIOD_OUT_HIGH);
 	if (IS_ERR(reset))
@@ -116,4 +123,5 @@ static struct i2c_driver gb3_driver = {
 module_i2c_driver(gb3_driver);
 
 MODULE_DESCRIPTION("Samsung 960QFG OV02C10 identification driver");
+MODULE_VERSION("0.2.0");
 MODULE_LICENSE("GPL");

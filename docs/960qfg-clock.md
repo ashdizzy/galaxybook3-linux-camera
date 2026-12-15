@@ -47,7 +47,15 @@ pahole versions 131 and 0 and skipped BTF generation because `vmlinux`
 was unavailable. These warnings did not prevent linking. The script removed
 the temporary build without installing or loading the module.
 
-## Next driver milestone
+## Identification module 0.2.0
+
+The revised probe accepts exactly 19,200,000 or 26,000,000 Hz without
+changing the supplied rate. Other rates fail before GPIO or regulator
+setup. The build check runs eight host-side tests of this decision.
+These tests do not exercise I²C. The next hardware milestone is a
+confirmed chip ID read at 26 MHz after a separate signed-module review.
+
+## Streaming work
 
 Review the [26 MHz patch series](https://lists.openwall.net/linux-kernel/2026/10/26/260)
 and [earlier PLL changes](https://lists.openwall.net/linux-kernel/2026/09/23/3389)
