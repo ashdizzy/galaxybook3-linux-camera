@@ -23,9 +23,9 @@ IPU6 detected one camera. Ubuntu's `ov02c10` driver rejected the reported
 26 MHz clock before reading the chip ID. The sensor remained unbound.
 
 **Version 0.2.0 accepts 19.2 MHz and 26 MHz for sensor identification.**
-The previous version built on the laptop. The revised module still needs
-a target build and hardware test. Chip ID, CSI-2 lane count and frame
-capture remain unverified.
+The revised module built on the laptop and passed eight clock validation
+cases. It has not been loaded. Chip ID, CSI-2 lane count and frame capture
+remain unverified.
 See the [clock and build results](docs/960qfg-clock.md).
 
 ## Collect a baseline

@@ -55,6 +55,18 @@ setup. The build check runs eight host-side tests of this decision.
 These tests do not exercise I²C. The next hardware milestone is a
 confirmed chip ID read at 26 MHz after a separate signed-module review.
 
+On the 960QFG, commit `a1ef772` passed all eight cases and linked version
+0.2.0 with vermagic `7.0.0-48-generic SMP preempt mod_unload modversions`.
+The same compiler name, pahole and BTF warnings appeared as before.
+No module was installed or loaded.
+
+Run `bash tools/signing-check.sh` to check the running kernel's signing
+tool and common Ubuntu and DKMS key locations. The script uses sudo to
+check file presence and test public certificate enrollment. It never
+reads private key contents or changes enrollment. A positive result
+does not verify that the key pair matches or guarantee kernel acceptance.
+Custom signing paths may exist even if neither default is present.
+
 ## Streaming work
 
 Review the [26 MHz patch series](https://lists.openwall.net/linux-kernel/2026/10/26/260)
