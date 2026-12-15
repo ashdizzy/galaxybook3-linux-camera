@@ -18,6 +18,19 @@ clk_get_rate is followed at 0x8a4 by a comparison with 0x124f800
 (19,200,000). Only equality branches past the error path. This build
 also rejects 26 MHz. Recheck future stable updates before a custom load.
 
+## Version 0.3.0 V4L2 candidate
+
+The original module now handles V4L2 stream requests. The driver uses
+managed handles over the device lifetime and blocks subsequent power-up
+after a failed regulator disable for the lifetime of that instance.
+This does not resolve a stuck physical rail or an outstanding regulator
+reference on detach. Avoid repeated probe attempts and suspend while
+testing. No live hardware test has been performed with this version.
+
+The mock harness runs the sensor power, identification and register
+functions, including short transfers at each startup write. It does
+not exercise V4L2 registration, the bridge, CSI-2 reception or capture.
+
 ## Version 0.2.1 build candidate
 
 The 960QFG passed all 28 checks in the 35db3c8 build package and linked

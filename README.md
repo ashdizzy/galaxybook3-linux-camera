@@ -2,7 +2,7 @@
 
 Our goal is to capture the first frame from the Samsung 960QFG’s built-in
 camera on Ubuntu and make the camera available to desktop applications.
-We’re writing an I²C/V4L2 sensor driver for the OV02C10 from scratch and
+We’re developing our own I²C/V4L2 sensor driver for the OV02C10 and
 using the Linux Intel IPU6 Imaging System (ISYS) to transfer frames into memory.
 
 ## Hardware
@@ -22,9 +22,10 @@ On the 960QFG running Ubuntu 26.04.1 LTS with kernel `7.0.0-48-generic`,
 IPU6 detected one camera. Ubuntu's `ov02c10` driver rejected the reported
 26 MHz clock before reading the chip ID. The sensor remained unbound.
 
-**Version 0.2.1 is for build testing only.** It accepts 19.2 MHz and
-26 MHz for identification and tracks each supply separately. Version
-0.2.1 built on the laptop. The revised power sequence still needs review.
+**Version 0.3.0 is a build-tested V4L2 prototype.** It offers one
+1928 × 1092 GRBG RAW10 mode with exposure and analogue gain controls.
+It built in WSL against the 7.0.0-48-generic and 6.8.0-31-generic headers.
+The last build on the laptop was 0.2.1. The revised power sequence still needs review.
 Chip ID, CSI-2 lane count and frame capture remain unverified.
 See the [clock and build results](docs/960qfg-clock.md).
 
@@ -67,9 +68,18 @@ rails, and the reset GPIO if present. It expects to read `0x5602` from
 register `0x300a`, then powers the sensor down. If the ID matches, the
 module stays bound to the device.
 
-The module does not yet register a V4L2 subdevice or stream images. It has
-no ACPI module alias for automatic loading. **Leave the existing driver in
+After successful identification the driver registers a V4L2 sensor subdevice.
+A stream request powers up the sensor, checks the ID again, applies the mode
+and starts output. Stopping requests standby and powers down the sensor.
+It has no ACPI module alias for automatic loading. **Leave the existing driver in
 place while collecting the baseline.**
+
+The register data in `driver/gb3_regs.h` comes from Intel's GPL-licensed
+[Linux 7.0 mode tables](https://github.com/torvalds/linux/blob/v7.0/drivers/media/i2c/ov02c10.c).
+The 26 MHz multipliers follow [Felipe Calliari's measurements](https://lkml.iu.edu/2610.3/02101.html).
+For this board we accept the older bridge's nominal 400 MHz endpoint and
+report the calculated 399,479,167 Hz link at 26 MHz. This compatibility
+choice needs testing with IPU6. The bridge and Ubuntu driver are unchanged.
 
 ## Development plan
 
