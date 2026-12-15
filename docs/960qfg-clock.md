@@ -1,0 +1,28 @@
+# OV02C10 probe failure on the Samsung 960QFG
+
+The physical laptop running Ubuntu 26.04.1 LTS and kernel
+`7.0.0-48-generic` reported the following on the same boot.
+
+```text
+ov02c10 i2c-OVTI02C1:00: error -EINVAL: external clock 26000000 is not supported
+ov02c10 i2c-OVTI02C1:00: probe with driver ov02c10 failed with error -22
+```
+
+IPU6 reported one camera. INT3472:01 was bound to int3472-discrete.
+The sensor I²C device had no driver link. The [Linux 7.0 sensor driver](https://github.com/torvalds/linux/blob/v7.0/drivers/media/i2c/ov02c10.c)
+checks for 19.2 MHz before reading the chip ID. The project identification
+module at `1da645f` also requires 19.2 MHz. Neither sensor identification
+nor streaming has been demonstrated. The reported rate is a software value.
+The [INT3472 clock provider](https://github.com/torvalds/linux/blob/v7.0/drivers/platform/x86/intel/int3472/clk_and_regulator.c)
+can obtain it from the ACPI SSDB buffer.
+
+Run `bash tools/clock-check.sh` on the laptop to check build prerequisites,
+Secure Boot state and available camera clock entries. Only the optional
+clock summary read may request sudo. A missing entry is inconclusive.
+
+Review the [26 MHz patch series](https://lists.openwall.net/linux-kernel/2026/10/26/260)
+and [earlier PLL changes](https://lists.openwall.net/linux-kernel/2026/09/23/3389)
+against Ubuntu's kernel source before choosing a backport. The streaming
+configuration must account for the input clock, PLL, link frequency and
+pixel rate. Simply removing the frequency check leaves timing unverified.
+Coordinate any driver changes with the sensor maintainer.
