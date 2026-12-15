@@ -13,6 +13,7 @@ work=$(mktemp -d /tmp/gb3-build.XXXXXXXX)
 trap 'rm -rf -- "$work"' EXIT
 gcc -std=c11 -Wall -Wextra -Werror "$src/../tests/id-clock.c" -o "$work/id-clock"
 "$work/id-clock"
+bash "$src/../tests/probe-paths.sh"
 cp "$src/Makefile" "$src/gb3_ov02c10.c" "$src/gb3_clock.h" "$work/"
 make -C "$work" KDIR="$headers"
 echo "Module version: $(modinfo -F version "$work/gb3_ov02c10.ko")"

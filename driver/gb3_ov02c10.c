@@ -36,7 +36,6 @@ static int gb3_read_id(struct i2c_client *client)
 		return dev_err_probe(&client->dev, -ENODEV,
 				     "unexpected sensor ID 0x%04x\n", id);
 
-	dev_info(&client->dev, "OV02C10 identified (0x%04x)\n", id);
 	return 0;
 }
 
@@ -51,6 +50,7 @@ static int gb3_probe(struct i2c_client *client)
 	struct gpio_desc *reset;
 	struct clk *mclk;
 	unsigned long rate;
+	int enabled = 0;
 	int ret, off;
 
 	if (!dmi_match(DMI_PRODUCT_NAME, "960QFG"))
@@ -83,10 +83,15 @@ static int gb3_probe(struct i2c_client *client)
 		dev_err_probe(dev, ret, "cannot enable sensor clock\n");
 		goto free_rails;
 	}
-	ret = regulator_bulk_enable(ARRAY_SIZE(rails), rails);
-	if (ret) {
-		dev_err_probe(dev, ret, "cannot power sensor\n");
-		goto stop_clock;
+	/* Track each successful enable, including partial startup. */
+	while (enabled < ARRAY_SIZE(rails)) {
+		ret = regulator_enable(rails[enabled].consumer);
+		if (ret) {
+			dev_err_probe(dev, ret, "cannot enable %s\n",
+				      rails[enabled].supply);
+			goto power_down;
+		}
+		enabled++;
 	}
 
 	usleep_range(2000, 2500);
@@ -94,16 +99,25 @@ static int gb3_probe(struct i2c_client *client)
 	usleep_range(5000, 6000);
 	ret = gb3_read_id(client);
 	gpiod_set_value_cansleep(reset, 1);
-	off = regulator_bulk_disable(ARRAY_SIZE(rails), rails);
-	if (off) {
-		dev_err(dev, "cannot disable sensor supplies: %d\n", off);
-		if (!ret)
-			ret = off;
+power_down:
+	/* Bulk disable may re-enable earlier rails on error. Never force off
+	 * shared supplies or retry a possibly consumed enable reference.
+	 */
+	while (enabled) {
+		enabled--;
+		off = regulator_disable(rails[enabled].consumer);
+		if (off) {
+			dev_err(dev, "%s disable failed (%d), power state unknown\n",
+				rails[enabled].supply, off);
+			if (!ret)
+				ret = off;
+		}
 	}
-stop_clock:
 	clk_disable_unprepare(mclk);
 free_rails:
 	regulator_bulk_free(ARRAY_SIZE(rails), rails);
+	if (!ret)
+		dev_info(dev, "OV02C10 identified (0x%04x)\n", GB3_CHIP_ID);
 	return ret;
 }
 
@@ -123,5 +137,5 @@ static struct i2c_driver gb3_driver = {
 module_i2c_driver(gb3_driver);
 
 MODULE_DESCRIPTION("Samsung 960QFG OV02C10 identification driver");
-MODULE_VERSION("0.2.0");
+MODULE_VERSION("0.2.1");
 MODULE_LICENSE("GPL");

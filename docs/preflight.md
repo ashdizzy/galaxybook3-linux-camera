@@ -18,11 +18,27 @@ clk_get_rate is followed at 0x8a4 by a comparison with 0x124f800
 (19,200,000). Only equality branches past the error path. This build
 also rejects 26 MHz. Recheck future stable updates before a custom load.
 
-## Static review of gb3_probe and gb3_read_id
+## Version 0.2.1 build candidate
 
-Run `bash tests/probe-paths.sh` with GCC to exercise eight paths using the
-driver functions and mocked kernel calls. The failed-disable case models
-rails remaining enabled. It characterizes a risk, not a hardware result.
+Run `bash tools/build-check.sh` without sudo. It runs eight clock checks
+and 20 simulated probe paths before building. No module is loaded.
+
+The candidate enables dovdd, avdd and dvdd sequentially and unwinds only
+successful enables in reverse order. A disable failure no longer causes
+bulk rollback to re-enable earlier rails. The probe logs each failure,
+retains the first error and reports identification only after clean teardown.
+The tests cover all seven nonempty combinations of stuck supplies.
+
+Keep hardware testing paused. Actual sequencing on this board is unverified.
+A failed disable may leave an enable reference outstanding at bulk free.
+The [regulator core](https://github.com/torvalds/linux/blob/v7.0/drivers/regulator/core.c#L3037-L3085)
+can also return an error after consuming a reference. Blind retries risk
+unbalanced disables. The mock tests do not establish safe hardware recovery.
+
+## Historical review of 0.2.0
+
+The original eight-path harness modeled rails remaining enabled on a
+failed disable. It characterized a risk, not a hardware result.
 
 - DMI, adapter capabilities and the exact clock rates are checked before
   GPIO changes. The first hardware side effect is requesting reset asserted.

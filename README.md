@@ -22,10 +22,10 @@ On the 960QFG running Ubuntu 26.04.1 LTS with kernel `7.0.0-48-generic`,
 IPU6 detected one camera. Ubuntu's `ov02c10` driver rejected the reported
 26 MHz clock before reading the chip ID. The sensor remained unbound.
 
-**Version 0.2.0 accepts 19.2 MHz and 26 MHz for sensor identification.**
-The revised module built on the laptop and passed eight clock validation
-cases. It has not been loaded. Chip ID, CSI-2 lane count and frame capture
-remain unverified.
+**Version 0.2.1 is for build testing only.** It accepts 19.2 MHz and
+26 MHz for identification and tracks each supply separately. Version
+0.2.0 built on the laptop. The revised power sequence still needs review.
+Chip ID, CSI-2 lane count and frame capture remain unverified.
 See the [clock and build results](docs/960qfg-clock.md).
 
 **Hardware testing is paused.** Review the [power and recovery notes](docs/preflight.md)

@@ -11,11 +11,13 @@ typedef uint8_t u8;
 typedef uint16_t u16;
 struct device { int dummy; };
 struct i2c_client { struct device dev; int adapter, addr; };
-struct regulator_bulk_data { const char *supply; };
+struct regulator { int index; };
+static struct regulator supplies[] = { {0}, {1}, {2} };
+struct regulator_bulk_data { const char *supply; struct regulator *consumer; };
 struct i2c_msg { int addr, flags, len; u8 *buf; };
 static struct clk { unsigned long rate; } clock_source;
 static struct gpio_desc { int dummy; } pin;
-static int fail, transfers, id, disable_error, rails_on;
+static int fail, transfers, id, stuck, rails_on, reported, errors, tests;
 static char calls[64];
 static int record(char c)
 {
@@ -39,27 +41,42 @@ static int dev_err_probe(struct device *d, int e, const char *fmt, ...)
 	assert(d && fmt);
 	return e;
 }
-#define dev_info(...) ((void)0)
-#define dev_err(...) ((void)0)
+#define dev_info(d, fmt, ...) do { if (strstr(fmt, "identified")) reported++; } while (0)
+#define dev_err(...) ((void)errors++)
 #define devm_gpiod_get_optional(...) (&pin)
-#define regulator_bulk_get(d, n, r) ((void)(r), record('G'))
+static int regulator_bulk_get(struct device *d, int n, struct regulator_bulk_data *r)
+{
+	assert(d && n == 3);
+	for (int i = 0; i < n; i++)
+		r[i].consumer = &supplies[i];
+	return record('G');
+}
 #define clk_prepare_enable(...) record('C')
-#define regulator_bulk_enable(...) (rails_on = !record('E'), rails_on ? 0 : -EIO)
+static int regulator_enable(struct regulator *r)
+{
+	assert(!(rails_on & (1 << r->index)));
+	if (record('a' + r->index))
+		return -EIO;
+	rails_on |= 1 << r->index;
+	return 0;
+}
 #define usleep_range(...) ((void)0)
 #define gpiod_set_value_cansleep(p, v) record((v) ? 'R' : 'D')
 #define clk_disable_unprepare(...) record('S')
 #define regulator_bulk_free(...) record('F')
-#define regulator_bulk_disable(...) mock_disable()
-static int mock_disable(void)
+static int regulator_disable(struct regulator *r)
 {
-	record('P');
-	if (!disable_error)
-		rails_on = 0;
-	return disable_error;
+	int bit = 1 << r->index;
+	assert(rails_on & bit);
+	record('x' + r->index);
+	if (stuck & bit)
+		return -EBUSY;
+	rails_on &= ~bit;
+	return 0;
 }
 static int i2c_transfer(int adapter, struct i2c_msg *msg, int count)
 {
-	assert(adapter == 1 && count == 2 && rails_on);
+	assert(adapter == 1 && count == 2 && rails_on == 7);
 	assert(msg[0].addr == 0x36 && msg[1].addr == msg[0].addr);
 	assert(msg[0].len == 2 && msg[0].buf[0] == 0x30 && msg[0].buf[1] == 0x0a);
 	assert(msg[1].len == 2 && msg[1].flags == I2C_M_RD);
@@ -73,20 +90,32 @@ static int i2c_transfer(int adapter, struct i2c_msg *msg, int count)
 int main(void)
 {
 	struct i2c_client client = { .adapter = 1, .addr = 0x36 };
-	const char *full = "GCEDIRPSF";
+	const char *full = "GCabcDIRzyxSF";
 	clock_source.rate = 26000000;
 	id = 0x5602;
 	transfers = 2;
-#define CHECK(err, trace) do { calls[0] = 0; assert(gb3_probe(&client) == (err)); \
-	assert(!strcmp(calls, (trace))); assert(rails_on == !!disable_error); } while (0)
+#define CHECK(err, trace) do { calls[0] = 0; rails_on = reported = errors = 0; \
+	assert(gb3_probe(&client) == (err)); assert(!strcmp(calls, (trace))); \
+	assert(rails_on == stuck && errors == __builtin_popcount(stuck)); \
+	assert(reported == ((err) == 0)); tests++; } while (0)
 	fail = 'G'; CHECK(-EIO, "G");
 	fail = 'C'; CHECK(-EIO, "GCF");
-	fail = 'E'; CHECK(-EIO, "GCESF");
+	fail = 'a'; CHECK(-EIO, "GCaSF");
+	fail = 'b'; CHECK(-EIO, "GCabxSF");
+	fail = 'c'; CHECK(-EIO, "GCabcyxSF");
+	stuck = 2; CHECK(-EIO, "GCabcyxSF");
+	stuck = 0;
 	fail = 0; CHECK(0, full);
 	transfers = 1; CHECK(-EIO, full);
 	transfers = -ENXIO; CHECK(-ENXIO, full);
 	transfers = 2; id = 0; CHECK(-ENODEV, full);
-	id = 0x5602; disable_error = -EBUSY; CHECK(-EBUSY, full);
-	puts("8 simulated probe paths verified. Failed disable leaves mock supplies enabled.");
+	stuck = 5; CHECK(-ENODEV, full);
+	id = 0x5602;
+	for (stuck = 1; stuck <= 7; stuck++)
+		CHECK(-EBUSY, full);
+	stuck = 0;
+	clock_source.rate = 19200000; CHECK(0, full);
+	clock_source.rate = 24000000; CHECK(-EINVAL, "");
+	printf("PASS %d simulated probe paths\n", tests);
 	return 0;
 }
