@@ -1,6 +1,6 @@
 # 960QFG hardware test review
 
-Reviewed 2026-12-15 against driver 0.2.0 at a1ef772. Keep the laptop on
+Reviewed driver 0.2.0 at a1ef772 and 0.2.1 at 35db3c8. Keep the laptop on
 the stock kernel. No evidence of enrollment or a custom module load was
 provided. The temporary builds alone require no rollback.
 
@@ -19,6 +19,18 @@ clk_get_rate is followed at 0x8a4 by a comparison with 0x124f800
 also rejects 26 MHz. Recheck future stable updates before a custom load.
 
 ## Version 0.2.1 build candidate
+
+The 960QFG passed all 28 checks in the 35db3c8 build package and linked
+0.2.1 with vermagic `7.0.0-48-generic SMP preempt mod_unload modversions`.
+Both compiler names reported the same GCC 15.2.0 build. Kbuild warned
+about the pahole version and skipped BTF because vmlinux was unavailable.
+No module was installed or loaded.
+
+Use `bash tools/supply-map.sh` to inspect camera entries in the kernel
+[regulator supply map](https://github.com/torvalds/linux/blob/v7.0/drivers/regulator/core.c#L6107-L6119).
+This only reads an existing debugfs file. Multiple supply names can map
+to one regulator. No matching entries does not rule out other mappings.
+This inventory cannot demonstrate electrical state or safe shutdown.
 
 Run `bash tools/build-check.sh` without sudo. It runs eight clock checks
 and 20 simulated probe paths before building. No module is loaded.

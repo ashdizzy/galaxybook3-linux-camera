@@ -24,7 +24,7 @@ IPU6 detected one camera. Ubuntu's `ov02c10` driver rejected the reported
 
 **Version 0.2.1 is for build testing only.** It accepts 19.2 MHz and
 26 MHz for identification and tracks each supply separately. Version
-0.2.0 built on the laptop. The revised power sequence still needs review.
+0.2.1 built on the laptop. The revised power sequence still needs review.
 Chip ID, CSI-2 lane count and frame capture remain unverified.
 See the [clock and build results](docs/960qfg-clock.md).
 
