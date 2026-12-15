@@ -1,0 +1,72 @@
+# 960QFG hardware test review
+
+Reviewed 2026-12-15 against driver 0.2.0 at a1ef772. Keep the laptop on
+the stock kernel. No evidence of enrollment or a custom module load was
+provided. The temporary builds alone require no rollback.
+
+## Ubuntu 26.04 amd64
+
+The [Ubuntu archive](https://launchpad.net/ubuntu/+source/linux-meta)
+reported 7.0.0-48.48 in Updates and Security for both generic and
+HWE 26.04. This is the tested release. 7.0.0-57.57 appeared only in
+Proposed. HWE edge in Updates was 7.0.0-44.44. No testing pocket was enabled.
+
+The alternative signed OEM image was 7.0.0-1022.22. We extracted the
+[OEM modules package](https://archive.ubuntu.com/ubuntu/pool/main/l/linux-oem-7.0/linux-modules-7.0.0-1022-oem_7.0.0-1022.22_amd64.deb)
+without installing it. In objdump -dr output for ov02c10.ko, the call to
+clk_get_rate is followed at 0x8a4 by a comparison with 0x124f800
+(19,200,000). Only equality branches past the error path. This build
+also rejects 26 MHz. Recheck future stable updates before a custom load.
+
+## Static review of gb3_probe and gb3_read_id
+
+Run `bash tests/probe-paths.sh` with GCC to exercise eight paths using the
+driver functions and mocked kernel calls. The failed-disable case models
+rails remaining enabled. It characterizes a risk, not a hardware result.
+
+- DMI, adapter capabilities and the exact clock rates are checked before
+  GPIO changes. The first hardware side effect is requesting reset asserted.
+  Supply acquisition can still fail after that. Managed release does not
+  establish that firmware restored the original GPIO state.
+- The supply names and clock, rail and reset order agree with the
+  [Linux 7.0 sensor driver](https://github.com/torvalds/linux/blob/v7.0/drivers/media/i2c/ov02c10.c#L607-L665).
+  Clock enable failure frees rail handles. Bulk enable failure relies on
+  regulator core rollback before the clock is stopped. Neither case
+  demonstrates correct physical voltages or reset polarity on this board.
+- A combined two-message transfer selects register 0x300a and reads two
+  bytes. Negative errors propagate, short transfers return EIO and an
+  unexpected ID returns ENODEV. All three paths request reset and power down.
+- **Unresolved shutdown failure.** If bulk disable fails, the
+  [regulator core](https://github.com/torvalds/linux/blob/v7.0/drivers/regulator/core.c#L5100-L5140)
+  can re-enable rails. The driver logs this, stops the clock and frees
+  handles even though enables may remain outstanding. The earlier ID success
+  message is insufficient evidence of clean shutdown. Before a live trial,
+  address outstanding enable ownership and test failure paths with mocks.
+  Never force-disable shared supplies.
+- Success keeps the client bound and reset requested. There is no streaming
+  or runtime PM implementation. No automatic alias is exported. Do not
+  displace an existing driver. Keep any later approved trial transient.
+
+## Recovery by state
+
+1. Follow the [owner checklist](960QFG-onay.txt). Keep a trusted Ubuntu
+   recovery USB and an independent copy of the instructions available.
+2. With no changes, do nothing. If only a key pair was generated, leave
+   the files protected. Do not erase a possibly shared Ubuntu key.
+3. If an import is pending, inspect `sudo mokutil --list-new` locally.
+   Only if all pending imports belong to this trial and the owner wants
+   to cancel them, use `sudo mokutil --revoke-import` and check again.
+   Otherwise decline enrollment and ask the owner to review the queue.
+4. If already enrolled, a reboot alone does not remove trust. Compare
+   `sudo mokutil --list-enrolled` with the saved fingerprint and the
+   certificate on disk. Check for other dependent modules first. Only
+   for a verified, exclusively project-owned certificate, with separate
+   approval, request `sudo mokutil --delete /var/lib/shim-signed/mok/MOK.der`.
+   Review the matching deletion in MokManager on reboot and check enrollment
+   again. Never reset the entire MOK list. See [mokutil](https://manpages.ubuntu.com/manpages/resolute/man1/mokutil.1.html).
+5. After a later transient test, stop on a power error. Save work, shut
+   down normally and start the stock Ubuntu entry. If boot fails, choose
+   a known working kernel under GRUB Advanced options or use the recovery
+   USB. Check `test ! -d /sys/module/gb3_ov02c10` and `mokutil --sb-state`.
+   Do not repeat the probe on a failed shutdown. If Windows requests
+   recovery, match the key ID with the owner's backup. Never clear the TPM.

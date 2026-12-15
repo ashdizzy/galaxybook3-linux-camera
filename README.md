@@ -28,6 +28,10 @@ cases. It has not been loaded. Chip ID, CSI-2 lane count and frame capture
 remain unverified.
 See the [clock and build results](docs/960qfg-clock.md).
 
+**Hardware testing is paused.** Review the [power and recovery notes](docs/preflight.md)
+and [owner checklist in Turkish](docs/960QFG-onay.txt) before any key enrollment
+or module loading.
+
 ## Collect a baseline
 
 Boot the Galaxy Book directly into Ubuntu. Before installing or loading

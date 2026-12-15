@@ -1,0 +1,26 @@
+Samsung 960QFG — Test öncesi kontrol
+
+Şimdilik prepare-mok.sh çalıştırma, sürücü yükleme ve Secure Boot ayarını değiştirme.
+Sadece derleme yaptıysan geri alman gereken bir değişiklik yok.
+
+1. Windows ve Ubuntu’daki önemli dosyalarını ayrı bir diske veya güvenilir
+   bir yedekleme alanına kopyala. Yedekten birkaç dosyayı açarak kontrol et.
+2. Windows’ta BitLocker veya cihaz şifrelemesi açıksa bu bilgisayara ait
+   kurtarma anahtarına başka bir cihazdan erişebildiğini doğrula.
+   Kişisel Microsoft hesabı için https://aka.ms/myrecoverykey
+   İş veya okul cihazıysa sistem yöneticisine danış.
+3. Kurtarma anahtarını, parolaları ve özel anahtar dosyalarını bize gönderme.
+4. MOK kaydı, bu anahtarla imzalanan başka çekirdek modüllerine de güven
+   verir. Bilgisayarı yeniden başlatmak bu güveni kaldırmaz. Deneysel sürücü
+   sistemi kilitleyebilir ve kaydedilmemiş veriler kaybolabilir.
+   Alternatif olarak Ubuntu’nun resmi güncellemesini bekleyebiliriz.
+
+Lütfen aşağıdaki maddeleri ayrı ayrı yanıtla. Onay vermek zorunda değilsin.
+
+Yedek alındı ve kontrol edildi mi? Evet / Hayır
+BitLocker kurtarma anahtarı erişilebilir mi? Evet / Şifreleme kapalı / Emin değilim
+Daha önce CREATE veya ENROLL adımını yaptın mı? Hayır / CREATE / ENROLL / Emin değilim
+Riskleri anlayarak ileride MOK kaydına izin veriyor musun? Evet / Hayır
+Ayrı bir güvenlik incelemesinden sonra tek seferlik sürücü testine izin veriyor musun? Evet / Hayır
+
+Şimdi yalnızca yanıtlarını gönder. Yeni talimat gelene kadar bekle.

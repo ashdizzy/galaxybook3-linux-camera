@@ -70,8 +70,8 @@ Custom signing paths may exist even if neither default is present.
 The target reported Secure Boot enabled and sign-file available. Neither
 default path showed a usable key pair. No enrollment has been confirmed.
 
-With the laptop owner's approval, run `bash tools/prepare-mok.sh`
-interactively as the desktop user. CREATE generates a local Ubuntu key
+Enrollment is paused pending the [owner and safety review](preflight.md).
+In `tools/prepare-mok.sh`, CREATE generates a local Ubuntu key
 pair. ENROLL requests trust for the public certificate on the next boot.
 The key can authorize other kernel modules too. Keep credentials and key
 files local. Confirm only a matching fingerprint in MokManager. Recheck
