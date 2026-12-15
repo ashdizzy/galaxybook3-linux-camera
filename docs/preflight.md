@@ -128,6 +128,19 @@ failed disable. It characterized a risk, not a hardware result.
 
 ## Recovery by state
 
+The laptop completed the USB signing workflow at ee9a145. The first
+attempt stopped at USB selection. The second used the same unsigned
+module digest and passed CMS verification. No enrollment or load occurred.
+The certificate and its fingerprint remain outside version control.
+
+Before any approved enrollment, eject the USB, compare the local DER
+certificate SHA256 with the signing output and check for pending imports
+with `sudo mokutil --list-new`. Stop on any unrelated request. Record
+the public certificate fingerprints locally for comparison in MokManager.
+After enrollment, use `mokutil --test-key` on the same saved DER path
+even if a different kernel has booted. Check the running release before
+considering a module built for an earlier kernel.
+
 The project USB workflow only signs. Its public certificate is
 `$HOME/.local/share/gb3-camera/<kernel-release>/module.der`. Never use the
 shared Ubuntu certificate in step 4 to revoke the USB certificate. If the
