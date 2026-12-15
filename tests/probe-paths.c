@@ -47,6 +47,9 @@ static int dev_err_probe(struct device *d, int e, const char *fmt, ...)
 static int regulator_bulk_get(struct device *d, int n, struct regulator_bulk_data *r)
 {
 	assert(d && n == 3);
+	assert(!strcmp(r[0].supply, "dovdd"));
+	assert(!strcmp(r[1].supply, "avdd"));
+	assert(!strcmp(r[2].supply, "dvdd"));
 	for (int i = 0; i < n; i++)
 		r[i].consumer = &supplies[i];
 	return record('G');

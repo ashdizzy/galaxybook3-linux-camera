@@ -32,6 +32,19 @@ This only reads an existing debugfs file. Multiple supply names can map
 to one regulator. No matching entries does not rule out other mappings.
 This inventory cannot demonstrate electrical state or safe shutdown.
 
+On the 960QFG running 7.0.0-48-generic, the filtered map contained:
+
+```text
+INT3472:01-avdd -> i2c-OVTI02C1:00.AVDD
+INT3472:01-avdd -> i2c-OVTI02C1:00.avdd
+```
+
+The [INT3472 provider](https://github.com/torvalds/linux/blob/v7.0/drivers/platform/x86/intel/int3472/clk_and_regulator.c#L195-L226)
+registers both names for the same regulator. Request lowercase avdd once.
+The map did not show sensor-specific dovdd or dvdd entries. Their physical
+wiring and runtime lookup results remain unknown. Keep both requests
+pending stronger evidence. Do not alias them to avdd or force any rail on.
+
 Run `bash tools/build-check.sh` without sudo. It runs eight clock checks
 and 20 simulated probe paths before building. No module is loaded.
 
