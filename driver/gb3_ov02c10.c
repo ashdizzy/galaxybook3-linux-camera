@@ -319,12 +319,13 @@ static const struct v4l2_ctrl_ops gb3_ctrl_ops = { .s_ctrl = gb3_ctrl };
 static int gb3_controls(struct gb3_sensor *s)
 {
 	struct v4l2_ctrl_handler *h = &s->controls;
+	struct v4l2_fwnode_device_properties props;
 	struct v4l2_ctrl *freq;
 	int pixels = div_u64(s->link * 2 * s->lanes, 10);
 	int vts = 1164 * s->lanes;
 	int ret;
 
-	ret = v4l2_ctrl_handler_init(h, 6);
+	ret = v4l2_ctrl_handler_init(h, 8);
 	if (ret)
 		return ret;
 	freq = v4l2_ctrl_new_int_menu(h, NULL, V4L2_CID_LINK_FREQ, 0, 0, &s->link);
@@ -338,6 +339,14 @@ static int gb3_controls(struct gb3_sensor *s)
 					4, vts - 8, 1, 1000);
 	s->gain = v4l2_ctrl_new_std(h, &gb3_ctrl_ops, V4L2_CID_ANALOGUE_GAIN,
 				    16, 248, 1, 16);
+	if (h->error)
+		return h->error;
+	ret = v4l2_fwnode_device_parse(s->sd.dev, &props);
+	if (ret)
+		return ret;
+	ret = v4l2_ctrl_new_fwnode_properties(h, NULL, &props);
+	if (ret)
+		return ret;
 	s->sd.ctrl_handler = h;
 	s->sd.state_lock = h->lock;
 	return h->error;
@@ -410,6 +419,8 @@ static int gb3_probe(struct i2c_client *client)
 		return dev_err_probe(dev, ret, "identification cycle failed\n");
 
 	v4l2_i2c_subdev_init(&s->sd, client, &gb3_ops);
+	/* Userspace derives the sensor model from the I2C entity name. */
+	v4l2_i2c_subdev_set_name(&s->sd, client, "ov02c10", NULL);
 	s->sd.internal_ops = &gb3_internal;
 	s->sd.flags |= V4L2_SUBDEV_FL_HAS_DEVNODE;
 	s->sd.entity.function = MEDIA_ENT_F_CAM_SENSOR;
@@ -469,5 +480,5 @@ static struct i2c_driver gb3_driver = {
 module_i2c_driver(gb3_driver);
 
 MODULE_DESCRIPTION("Samsung 960QFG OV02C10 RAW10 sensor driver");
-MODULE_VERSION("0.3.0");
+MODULE_VERSION("0.3.1");
 MODULE_LICENSE("GPL");

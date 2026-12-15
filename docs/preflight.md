@@ -18,6 +18,24 @@ clk_get_rate is followed at 0x8a4 by a comparison with 0x124f800
 (19,200,000). Only equality branches past the error path. This build
 also rejects 26 MHz. Recheck future stable updates before a custom load.
 
+## Stock topology before project module loading
+
+On Ubuntu 26.04.1, v4l-utils 1.32.0-2ubuntu1 reported one IPU6 media
+controller at /dev/media0. Each of four CSI-2 receivers had eight
+capture links, all disabled, and zero routes. No sensor entity or
+incoming sensor link appeared. The 32 capture nodes are IPU6 outputs.
+They do not identify the physical camera port. libcamera 0.7.0 reported
+"No sensor found for /dev/media0" and returned an empty list.
+
+After an approved load, first check the I2C driver link for gb3_ov02c10,
+then inspect the graph for an ov02c10 entity linked to a CSI-2 receiver.
+Derive the port from that link before selecting a capture node. A missing
+entity requires checking the probe log before attempting stream setup.
+
+Version 0.3.1 uses the sensor model as the media entity prefix and exports
+orientation and rotation when supplied by firmware. The module name stays
+gb3_ov02c10. These changes have not been tested on the physical laptop.
+
 ## Version 0.3.0 V4L2 candidate
 
 The physical 960QFG built commit `1635f5e` with GCC 15.2.0 and reported

@@ -22,7 +22,7 @@ On the 960QFG running Ubuntu 26.04.1 LTS with kernel `7.0.0-48-generic`,
 IPU6 detected one camera. Ubuntu's `ov02c10` driver rejected the reported
 26 MHz clock before reading the chip ID. The sensor remained unbound.
 
-**Version 0.3.0 is a build-tested V4L2 prototype.** It offers one
+**Version 0.3.1 is a build-tested V4L2 prototype.** It offers one
 1928 × 1092 GRBG RAW10 mode with exposure and analogue gain controls.
 It built in WSL against the 7.0.0-48-generic and 6.8.0-31-generic headers.
 The laptop also built 0.3.0 against its running 7.0.0-48-generic kernel.
