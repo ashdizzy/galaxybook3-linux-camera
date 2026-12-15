@@ -20,6 +20,17 @@ Run `bash tools/clock-check.sh` on the laptop to check build prerequisites,
 Secure Boot state and available camera clock entries. Only the optional
 clock summary read may request sudo. A missing entry is inconclusive.
 
+The follow-up on this laptop showed `INT3472:01-clk` at 26,000,000 Hz,
+Secure Boot enabled and integrity lockdown active. The running kernel's
+build tree contained Makefile, generated autoconf.h and Module.symvers.
+GCC 15.2 and GNU Make 4.4.1 were present.
+
+Run `bash tools/build-check.sh` without sudo to check the identification
+module against the running kernel. The script builds in a temporary
+directory, prints vermagic and removes the temporary copy. Success only
+checks compilation and kernel release. It does not test signing, loading,
+26 MHz compatibility or capture.
+
 Review the [26 MHz patch series](https://lists.openwall.net/linux-kernel/2026/10/26/260)
 and [earlier PLL changes](https://lists.openwall.net/linux-kernel/2026/09/23/3389)
 against Ubuntu's kernel source before choosing a backport. The streaming
