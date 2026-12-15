@@ -31,6 +31,24 @@ directory, prints vermagic and removes the temporary copy. Success only
 checks compilation and kernel release. It does not test signing, loading,
 26 MHz compatibility or capture.
 
+## Physical laptop build result
+
+The source package from commit `96b43e8` passed `tools/build-check.sh` on
+the 960QFG. Kbuild compiled and linked `gb3_ov02c10.ko` with `W=1` against
+the running Ubuntu kernel's headers. The module reported this vermagic.
+
+```text
+7.0.0-48-generic SMP preempt mod_unload modversions
+```
+
+Kbuild reported different compiler names (`x86_64-linux-gnu-gcc` and
+`gcc`). Both reported Ubuntu GCC 15.2.0-16ubuntu1. Kbuild also reported
+pahole versions 131 and 0 and skipped BTF generation because `vmlinux`
+was unavailable. These warnings did not prevent linking. The script removed
+the temporary build without installing or loading the module.
+
+## Next driver milestone
+
 Review the [26 MHz patch series](https://lists.openwall.net/linux-kernel/2026/10/26/260)
 and [earlier PLL changes](https://lists.openwall.net/linux-kernel/2026/09/23/3389)
 against Ubuntu's kernel source before choosing a backport. The streaming

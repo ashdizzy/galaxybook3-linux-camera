@@ -16,9 +16,15 @@ Windows device records confirmed these identifiers on the test laptop.
 | Intel IPU6EP RPL-P | PCI `8086:a75d`, subsystem `144d:c1ca` |
 | Intel Control Logic | ACPI `INT3472` |
 
-We still need to verify the Ubuntu release, kernel configuration, driver
-bound to the sensor, and CSI-2 lane count on the laptop. Windows device
-status alone cannot tell us why the camera fails on Linux.
+## Current status
+
+On the 960QFG running Ubuntu 26.04.1 LTS with kernel `7.0.0-48-generic`,
+IPU6 detected one camera. Ubuntu's `ov02c10` driver rejected the reported
+26 MHz clock before reading the chip ID. The sensor remained unbound.
+
+**The experimental module builds on this laptop but still requires 19.2 MHz.**
+We have not verified the chip ID, CSI-2 lane count or frame capture.
+See the [clock and build results](docs/960qfg-clock.md).
 
 ## Collect a baseline
 
@@ -36,9 +42,11 @@ device node alone does not confirm that the built-in camera works.
 ## Build the experimental module
 
 The initial driver targets Linux 6.8 and later and uses the single-argument
-I²C `probe` API. It has not yet been built against the Ubuntu kernel running
-on the target laptop. If the headers for the running kernel, `make`, and a C
-compiler are already installed, run the following command.
+I²C `probe` API. For a temporary build that checks the kernel release and
+removes the build artifacts, run `bash tools/build-check.sh`.
+
+To keep the compiled module, run the following command with the running
+kernel's headers, `make`, and a C compiler installed.
 
 ```sh
 make -C driver
@@ -71,7 +79,6 @@ We use the Linux [OV02C10 driver](https://github.com/torvalds/linux/blob/v6.18/d
 and [IPU bridge](https://github.com/torvalds/linux/blob/master/drivers/media/pci/intel/ipu-bridge.c)
 for the initial comparison. The [PCI table](https://github.com/torvalds/linux/blob/master/include/media/ipu6-pci-table.h)
 identifies the controller. The [IPU6 ISYS documentation](https://docs.kernel.org/admin-guide/media/ipu6-isys.html)
-explains the media graph and how to capture raw frames. We still need to
-verify support in the Ubuntu kernel installed on the laptop.
+explains the media graph and how to capture raw frames.
 
 [Developer assignments and handoff notes (Turkish)](docs/handoff.md)
